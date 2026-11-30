@@ -41,6 +41,7 @@ struct GameState {
     int ammo;
     int score;
     bool reloading;
+    bool shotFired; // one-frame pulse set when the raised-hands gesture fires
     float reloadTime;
     float shotFlash;
     float recoil;
