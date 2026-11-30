@@ -11,7 +11,7 @@ static float Abs(float v) { return v < 0.0f ? -v : v; }
 
 GameState::GameState()
     : playerX(0), playerZ(0), yaw(0), walkSpeed(0), ammo(MAGAZINE_CAPACITY),
-      score(0), reloading(false), reloadTime(0), shotFlash(0), recoil(0),
+      score(0), reloading(false), shotFired(false), reloadTime(0), shotFlash(0), recoil(0),
       leftHandDownLatched(false), bothHandsWereRaised(false),
       targetIndex(-1), enemyCount(0) {}
 
@@ -94,6 +94,7 @@ void Game::UpdateGestures(const KinectFrame& f, float dt) {
         !m_state.reloading && m_shotCooldown <= 0.0f) {
         if (m_state.ammo > 0) {
             --m_state.ammo;
+            m_state.shotFired = true;
             m_state.shotFlash = 0.10f;
             m_state.recoil = 1.0f;
             m_shotCooldown = 0.28f;
@@ -105,6 +106,7 @@ void Game::UpdateGestures(const KinectFrame& f, float dt) {
 }
 
 void Game::Update(const KinectFrame& frame, float deltaSeconds) {
+    m_state.shotFired = false;
     const float dt = Clamp(deltaSeconds, 0.0f, 0.05f);
     if (m_shotCooldown > 0.0f) m_shotCooldown -= dt;
     if (m_state.shotFlash > 0.0f) m_state.shotFlash -= dt;
@@ -143,8 +145,8 @@ int Game::SelectTarget(const float* sx, const float* sy,
 
 bool Game::FireAtTarget(const float* sx, const float* sy,
                         const bool* visible, int count) {
-    // The fire gesture already consumes a round. This method resolves the
-    // current shot against projected, visible enemies.
+    // The fire gesture already consumes a round. Call only when State().shotFired
+    // is true; this resolves that shot against projected, visible enemies.
     const int target = SelectTarget(sx, sy, visible, count);
     m_state.targetIndex = target;
     if (target < 0) return false;
